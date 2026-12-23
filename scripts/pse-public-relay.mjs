@@ -1,5 +1,5 @@
 import {mkdir,writeFile} from 'node:fs/promises';
-const response=await fetch('https://www.pse.com/api/sitecore/OutageMap/GetOutagesForAnonymousUser?_='+Date.now(),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(25000)});
+const response=await fetch('https://www.pse.com/api/sitecore/OutageMap/GetOutagesForAnonymousUser',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(25000)});
 if(!response.ok)throw Error('PSE public report HTTP '+response.status);
 const data=await response.json();if(data?.type!=='FeatureCollection'||!Array.isArray(data.features)||!/^\d{1,2}\/\d{1,2} \d{1,2}:\d{2} (AM|PM)$/.test(data.LastUpdated??''))throw Error('Invalid PSE public publication');
 const ids=new Set();let customers=0;
