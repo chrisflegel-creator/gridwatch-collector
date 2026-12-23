@@ -1,0 +1,39 @@
+name: Collect public Puget Sound Energy reports
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/pse-public-relay.mjs'
+      - '.github/workflows/pse-public-relay.yml'
+  schedule:
+    - cron: '2-57/5 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: pse-public-relay
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read official anonymous service-area report
+        run: node scripts/pse-public-relay.mjs
+      - name: Save publication
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/pse-wa.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update public PSE Washington publication'
+            published=0
+            for attempt in 1 2 3; do
+              git pull --rebase
+              if git push; then published=1; break; fi
+            done
+            test "$published" = 1
+          fi
